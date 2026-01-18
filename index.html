@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gerenciador Escritório Dr. Luiz Fernando Reis de Camargo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#0b1220; --card:#ffffff;
+ --ok:#dcfce7; --warn:#fff7ed; --danger:#fee2e2;
+ --primary:#2563eb;
+}
+body{margin:0;background:var(--bg);font-family:Inter,sans-serif;color:#e5e7eb}
+header{background:#020617;padding:22px;text-align:center;
+ font-family:'Playfair Display',serif;font-size:26px}
+.container{max-width:1800px;margin:auto;padding:20px}
+.card{background:var(--card);color:#111;border-radius:14px;
+ padding:20px;margin-bottom:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h2{margin-top:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label{font-size:13px;font-weight:600}
+.field small{font-size:11px;color:#64748b}
+input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5f5}
+textarea{resize:vertical}
+button{padding:8px 14px;border:none;border-radius:8px;cursor:pointer;font-weight:600}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-secondary{background:#e5e7eb}
+.btn-danger{background:#dc2626;color:#fff}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:center;vertical-align:top}
+.row-ok{background:var(--ok)}
+.row-warn{background:var(--warn)}
+.row-danger{background:var(--danger)}
+footer{text-align:center;font-size:12px;color:#94a3b8;margin:30px 0}
+</style>
+</head>
+
+<body>
+
+<header>🥋🥊 Gerenciador Escritório<br>Dr. Luiz Fernando Reis de Camargo</header>
+
+<div class="container">
+
+<!-- CADASTRO -->
+<div class="card">
+<h2>🧑‍⚖️ Cadastro de Contrato</h2>
+
+<div class="form-grid">
+
+<div class="field">
+<label>👩‍⚖️ Nome do inquilino / arrendatário</label>
+<small>Parte responsável pelo contrato</small>
+<input id="nome">
+</div>
+
+<div class="field">
+<label>🆔 CPF ou CNPJ</label>
+<input id="cpf">
+</div>
+
+<div class="field">
+<label>🏢 Tipo de contrato</label>
+<select id="tipo">
+<option>Comercial</option>
+<option>Residencial</option>
+<option>Arrendamento Rural</option>
+</select>
+</div>
+
+<div class="field">
+<label>🏠 Imóvel / Sala / Área</label>
+<input id="imovel">
+</div>
+
+<div class="field">
+<label>🌍 Cidade</label>
+<input id="cidade">
+</div>
+
+<div class="field">
+<label>💰 Valor anterior do aluguel</label>
+<input id="valorAnterior" type="number">
+</div>
+
+<div class="field">
+<label>💰 Valor atual do aluguel</label>
+<input id="valorAtual" type="number">
+</div>
+
+<div class="field">
+<label>📅 Início do contrato</label>
+<input id="inicio" type="date">
+</div>
+
+<div class="field">
+<label>📅 Fim do contrato</label>
+<input id="fim" type="date">
+</div>
+
+<div class="field">
+<label>📆 Dia de vencimento mensal</label>
+<input id="vencimento" type="number">
+</div>
+
+<div class="field">
+<label>📅 Data do reajuste anual</label>
+<input id="dataReaj" type="date">
+</div>
+
+<div class="field">
+<label>📈 Índice de reajuste</label>
+<select id="indice">
+<option>IPCA</option>
+<option>IGP-M</option>
+</select>
+</div>
+
+<div class="field">
+<label>🔁 Reajuste aplicado?</label>
+<select id="reajuste">
+<option>Não</option>
+<option>Sim</option>
+</select>
+</div>
+
+<div class="field">
+<label>💳 Pagamento do mês em dia?</label>
+<select id="pago">
+<option>Não</option>
+<option>Sim</option>
+</select>
+</div>
+
+<div class="field">
+<label>📅 Data real do pagamento</label>
+<small>Usada para cálculo correto de atraso</small>
+<input id="dataPagamento" type="date">
+</div>
+
+<div class="field" style="grid-column:1/3">
+<label>📝 Observações</label>
+<textarea id="obs"></textarea>
+</div>
+
+</div>
+
+<br>
+<button class="btn-primary" onclick="salvar()">💾 Salvar contrato</button>
+<button class="btn-secondary" onclick="limpar()">🧹 Limpar formulário</button>
+<button class="btn-primary" onclick="abrirPDF()">📄 PDF geral</button>
+</div>
+
+<!-- PAINEL -->
+<div class="card">
+<h2>📊 Painel de Contratos</h2>
+
+<table>
+<thead>
+<tr>
+<th>Inquilino</th>
+<th>Imóvel</th>
+<th>Cidade</th>
+<th>Valor anterior</th>
+<th>Valor atual</th>
+<th>Reajuste anual</th>
+<th>Fim contrato</th>
+<th>Dias restantes</th>
+<th>Dias atraso pgto</th>
+<th>🚨 Ação necessária</th>
+<th>Observações</th>
+<th>✏️</th>
+<th>🗑️</th>
+</tr>
+</thead>
+<tbody id="lista"></tbody>
+</table>
+</div>
+
+<!-- BACKUP -->
+<div class="card">
+<h2>📦 Backup / Importação de dados</h2>
+
+<p style="font-size:13px;color:#334155">
+📤 <strong>Exportar JSON</strong>: salva todos os contratos cadastrados.<br>
+📥 <strong>Importar JSON</strong>: restaura contratos a partir de backup.
+</p>
+
+<button class="btn-primary" onclick="exportarJSON()">📤 Exportar arquivo (.json)</button>
+<br><br>
+<input type="file" accept=".json" onchange="importarJSON(event)">
+</div>
+
+<footer>Criado por Gerenciadores Dra. Schwartz</footer>
+
+</div>
+
+<script>
+let contratos = JSON.parse(localStorage.getItem("contratos")) || [];
+let editIndex=null;
+
+function diasDiff(a,b){
+ return Math.ceil((a-b)/(1000*60*60*24));
+}
+
+function atrasoPagamento(c){
+ const hoje=new Date();
+ const venc=new Date(hoje.getFullYear(),hoje.getMonth(),c.vencimento);
+
+ if(c.pago==="Sim" && c.dataPagamento){
+  return Math.max(0,diasDiff(new Date(c.dataPagamento),venc));
+ }
+ return Math.max(0,diasDiff(hoje,venc));
+}
+
+function salvar(){
+ const obsTxt = obs.value ? `${new Date().toLocaleDateString()} – ${obs.value}` : "";
+ const obj={
+  nome:nome.value,cpf:cpf.value,tipo:tipo.value,
+  imovel:imovel.value,cidade:cidade.value,
+  valorAnterior:+valorAnterior.value,valorAtual:+valorAtual.value,
+  inicio:inicio.value,fim:fim.value,vencimento:vencimento.value,
+  dataReaj:dataReaj.value,indice:indice.value,reajuste:reajuste.value,
+  pago:pago.value,dataPagamento:dataPagamento.value,obs:obsTxt
+ };
+
+ if(editIndex!==null){contratos[editIndex]=obj;editIndex=null;}
+ else contratos.push(obj);
+
+ localStorage.setItem("contratos",JSON.stringify(contratos));
+ listar(); limpar();
+}
+
+function listar(){
+ lista.innerHTML="";
+ contratos.forEach((c,i)=>{
+  const atraso=atrasoPagamento(c);
+  const diasRest=Math.ceil((new Date(c.fim)-new Date())/(1000*60*60*24));
+  let cls="row-ok",acao="✅ Em dia";
+
+  if(atraso>0){cls="row-danger";acao=`💰 ${atraso} dias atraso`;}
+  else if(diasRest<=60){cls="row-warn";acao="🚨 Renovação próxima";}
+
+  lista.innerHTML+=`
+  <tr class="${cls}">
+   <td>${c.nome}</td>
+   <td>${c.imovel}</td>
+   <td>${c.cidade}</td>
+   <td>R$ ${c.valorAnterior||"-"}</td>
+   <td>R$ ${c.valorAtual}</td>
+   <td>${c.indice}<br>${c.dataReaj||"-"}<br>${c.reajuste}</td>
+   <td>${c.fim}</td>
+   <td>${diasRest}</td>
+   <td>${atraso}</td>
+   <td>${acao}</td>
+   <td>${c.obs||"-"}</td>
+   <td><button onclick="editar(${i})">✏️</button></td>
+   <td><button class="btn-danger" onclick="remover(${i})">🗑️</button></td>
+  </tr>`;
+ });
+}
+
+function editar(i){
+ const c=contratos[i];
+ nome.value=c.nome;cpf.value=c.cpf;tipo.value=c.tipo;
+ imovel.value=c.imovel;cidade.value=c.cidade;
+ valorAnterior.value=c.valorAnterior;valorAtual.value=c.valorAtual;
+ inicio.value=c.inicio;fim.value=c.fim;vencimento.value=c.vencimento;
+ dataReaj.value=c.dataReaj;indice.value=c.indice;reajuste.value=c.reajuste;
+ pago.value=c.pago;dataPagamento.value=c.dataPagamento;
+ obs.value="";
+ editIndex=i;
+}
+
+function remover(i){
+ if(confirm("Remover contrato?")){
+  contratos.splice(i,1);
+  localStorage.setItem("contratos",JSON.stringify(contratos));
+  listar();
+ }
+}
+
+function limpar(){
+ document.querySelectorAll("input,textarea").forEach(e=>e.value="");
+ editIndex=null;
+}
+
+function exportarJSON(){
+ const blob=new Blob([JSON.stringify(contratos,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="contratos_escritorio_dr_luiz_camargo.json";
+ a.click();
+}
+
+function importarJSON(event){
+ const file=event.target.files[0];
+ if(!file) return;
+ const reader=new FileReader();
+ reader.onload=e=>{
+  contratos=JSON.parse(e.target.result);
+  localStorage.setItem("contratos",JSON.stringify(contratos));
+  listar();
+  alert("✅ Dados importados com sucesso!");
+ };
+ reader.readAsText(file);
+}
+
+function abrirPDF(){
+ const w=window.open("","_blank");
+ let h=`<html><body>
+ <h2>Relatório Geral – Escritório Dr. Luiz Fernando Reis de Camargo</h2>
+ <table border="1" cellpadding="5">
+ <tr><th>Inquilino</th><th>Imóvel</th><th>Valor</th><th>Pago</th><th>Data pgto</th><th>Atraso</th></tr>`;
+ contratos.forEach(c=>{
+  const a=atrasoPagamento(c);
+  h+=`<tr>
+   <td>${c.nome}</td><td>${c.imovel}</td><td>${c.valorAtual}</td>
+   <td>${c.pago}</td><td>${c.dataPagamento||"-"}</td><td>${a}</td>
+  </tr>`;
+ });
+ h+=`</table></body></html>`;
+ w.document.write(h);
+}
+
+listar();
+</script>
+
+</body>
+</html>
